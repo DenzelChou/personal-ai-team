@@ -1,216 +1,335 @@
-
 <!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10243a">
-<title>PERSONAL AI TEAM｜CEO 總管中心</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI總管">
+<title>PERSONAL AI TEAM｜CEO 智慧總管</title>
 <style>
-:root{--navy:#10243a;--blue:#245b8f;--bg:#f3f6fa;--ink:#172536;--muted:#667789;--line:#dce4ed}
+:root{color-scheme:light;--navy:#10243a;--blue:#245b8f;--bg:#f3f6fa;--ink:#172536;--muted:#667789;--line:#dce4ed}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{background:linear-gradient(145deg,#10243a,#245b8f);color:white;padding:30px 20px}
+header{background:linear-gradient(145deg,#10243a,#245b8f);color:#fff;padding:calc(25px + env(safe-area-inset-top)) 20px 27px}
 .kicker{font-size:11px;letter-spacing:2px;opacity:.8}
-.brand{font-size:23px;font-weight:800;margin:8px 0}
+.brand{font-size:24px;font-weight:800;margin:7px 0 4px}
 .sub{font-size:13px;opacity:.85}
-main{max-width:760px;margin:auto;padding:16px 15px 40px}
-.section{font-size:14px;font-weight:800;color:#506174;margin:20px 3px 10px}
-.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px;box-shadow:0 3px 12px #18334d0a}
-.ceo{background:#173b60;color:white;border:0}
+main{max-width:760px;margin:auto;padding:16px 15px 42px}
+.section{font-size:13px;font-weight:800;color:#506174;margin:19px 3px 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:11px;box-shadow:0 3px 12px #18334d0a}
+.ceo{background:#173b60;color:#fff;border:0;padding:18px}
 .row{display:flex;align-items:center;gap:12px}
 .ico{width:42px;height:42px;border-radius:13px;background:#edf3f8;display:grid;place-items:center;font-size:21px;flex:none}
+.ceo .ico{background:#ffffff20}
 .name{font-weight:800;font-size:15px}
-.desc{font-size:12px;color:var(--muted);margin-top:4px}
+.desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
 .ceo .desc{color:#d5e4f2}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dept{margin:0;padding:13px;min-height:100px}
-.depttop{display:flex;justify-content:space-between}
-.num{font-size:11px;color:#8291a1;font-weight:700}
-a{color:var(--blue);text-decoration:none;font-size:12px;font-weight:750}
-.launch{margin-left:auto;border:1px solid #dce4ed;border-radius:10px;padding:9px 11px;color:inherit}
+.launch{margin-left:auto;text-decoration:none;color:inherit;border:1px solid #dce4ed;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:750;white-space:nowrap}
 .ceo .launch{border-color:#ffffff55}
-textarea{width:100%;min-height:110px;padding:13px;border:1px solid #cbd6e1;border-radius:12px;font:inherit;font-size:14px;resize:vertical}
-button{border:0;border-radius:10px;padding:12px 15px;font:inherit;font-weight:750;cursor:pointer}
-.primary{background:var(--blue);color:white}
-.secondary{background:#edf2f6;color:#25384b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dept{margin:0;padding:13px;min-height:108px;display:flex;flex-direction:column;gap:9px}
+.depttop{display:flex;align-items:center;justify-content:space-between}
+.num{font-size:11px;color:#8291a1;font-weight:800}
+.dept a{color:var(--blue);text-decoration:none;font-size:12px;font-weight:750}
+textarea{width:100%;min-height:112px;resize:vertical;border:1px solid #cbd6e1;border-radius:12px;padding:13px;font:inherit;font-size:15px;line-height:1.5;background:#fff}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.result{background:#edf4fa;border-radius:12px;padding:14px;margin-top:13px;line-height:1.6;font-size:13px}
-.result strong{font-size:15px}
+.btn{border:0;border-radius:10px;padding:12px 15px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#edf2f6;color:#25384b}
+.result{display:none}
+.result.show{display:block}
+.result-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tag{display:inline-block;background:#eaf1f8;color:#245b8f;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800}
+.result p{white-space:pre-wrap;line-height:1.6;font-size:14px}
 .note{font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}
-.tool{width:100%;text-align:left;background:white;border:1px solid var(--line);margin-bottom:8px}
-footer{text-align:center;color:#8996a4;font-size:11px;padding:15px}
-dialog{border:0;border-radius:18px;width:min(92vw,520px);padding:20px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tool{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+footer{text-align:center;color:#8996a4;font-size:11px;padding:10px}
+dialog{border:0;border-radius:18px;width:min(92vw,540px);max-height:85vh;overflow:auto;padding:20px;box-shadow:0 15px 50px #0004}
 dialog::backdrop{background:#0b1726a8}
-label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
-input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:inherit}
+label{display:block;font-size:12px;font-weight:750;margin:12px 0 5px}
+input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:inherit;font-size:14px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <header>
-<div class="kicker">YOUR PERSONAL AI MANAGEMENT SYSTEM</div>
-<div class="brand">👑 PERSONAL AI TEAM</div>
-<div class="sub">00｜CEO 總管中心・智慧任務分流 1.0</div>
+  <div class="kicker">YOUR PERSONAL AI MANAGEMENT SYSTEM</div>
+  <div class="brand">PERSONAL AI TEAM</div>
+  <div class="sub">00｜CEO 總管中心・智慧任務分流 1.0</div>
 </header>
 <main>
-<div class="section">CEO｜統一任務入口</div>
-<div class="card">
-<div class="name">請告訴 CEO 你需要處理什麼工作</div>
-<p class="note">直接輸入需求，由 CEO 判斷工作類型並推薦負責助理。</p>
-<textarea id="task" placeholder="例如：幫我整理預算法第40條，或規劃明天親子旅遊……"></textarea>
-<div class="actions">
-<button class="primary" onclick="analyzeTask()">分析任務</button>
-<button class="secondary" onclick="clearTask()">清除</button>
-</div>
-<div id="result"></div>
-</div>
+  <div class="section">CEO 任務入口</div>
+  <section class="card">
+    <div class="name">今天要處理什麼任務？</div>
+    <div class="desc">輸入需求後，由 CEO 依關鍵字判斷適合的專業助理，並產生可複製的派工內容。</div>
+    <label for="taskInput">任務內容</label>
+    <textarea id="taskInput" placeholder="例如：幫我整理預算法第40條考試重點……"></textarea>
+    <div class="actions">
+      <button class="btn primary" id="analyzeButton" type="button">分析任務</button>
+      <button class="btn secondary" id="clearButton" type="button">清除</button>
+    </div>
+  </section>
 
-<div class="section">總管入口</div>
-<div class="card ceo">
-<div class="row"><div class="ico">👑</div><div><div class="name">00｜CEO 總管中心</div><div class="desc">所有任務的統一入口</div></div><a class="launch" data-link="ceo" href="#" target="_blank">開啟 ↗</a></div>
-</div>
+  <section class="card result" id="resultCard" aria-live="polite">
+    <div class="result-head">
+      <span class="tag" id="departmentTag">建議部門</span>
+      <strong id="departmentName"></strong>
+    </div>
+    <p id="reasonText"></p>
+    <label for="dispatchText">可複製派工單</label>
+    <textarea id="dispatchText" readonly></textarea>
+    <div class="actions">
+      <button class="btn primary" id="copyButton" type="button">複製派工單</button>
+      <button class="btn secondary" id="openDepartmentButton" type="button">開啟該助理聊天室</button>
+    </div>
+    <div class="note" id="openNote"></div>
+  </section>
 
-<div class="section">專業部門</div>
-<div class="grid" id="departments">
-<div class="card dept"><div class="depttop"><span class="ico">📄</span><span class="num">01</span></div><div class="name">行政助理</div><a data-link="admin" href="#" target="_blank">開啟聊天室 ↗</a></div>
-<div class="card dept"><div class="depttop"><span class="ico">📚</span><span class="num">02</span></div><div class="name">學習助理</div><a data-link="study" href="#" target="_blank">開啟聊天室 ↗</a></div>
-<div class="card dept"><div class="depttop"><span class="ico">💰</span><span class="num">03</span></div><div class="name">財務助理</div><a data-link="finance" href="#" target="_blank">開啟聊天室 ↗</a></div>
-<div class="card dept"><div class="depttop"><span class="ico">🏡</span><span class="num">04</span></div><div class="name">生活助理</div><a data-link="life" href="#" target="_blank">開啟聊天室 ↗</a></div>
-<div class="card dept"><div class="depttop"><span class="ico">❤️</span><span class="num">05</span></div><div class="name">健康助理</div><a data-link="health" href="#" target="_blank">開啟聊天室 ↗</a></div>
-<div class="card dept"><div class="depttop"><span class="ico">🔎</span><span class="num">06</span></div><div class="name">研究助理</div><a data-link="research" href="#" target="_blank">開啟聊天室 ↗</a></div>
-<div class="card dept"><div class="depttop"><span class="ico">🌤️</span><span class="num">07</span></div><div class="name">氣象助理</div><a data-link="weather" href="#" target="_blank">開啟聊天室 ↗</a></div>
-</div>
+  <div class="section">總管入口</div>
+  <div class="card ceo">
+    <div class="row">
+      <div class="ico">👑</div>
+      <div><div class="name">00｜CEO 總管中心</div><div class="desc">所有任務的統一入口</div></div>
+      <a class="launch" data-link="ceo" href="#" target="_blank" rel="noopener">開啟 ↗</a>
+    </div>
+  </div>
 
-<div class="section">快速設定</div>
-<button class="tool" onclick="document.getElementById('settings').showModal()">⚙️ 設定聊天室連結</button>
-<div class="note">智慧分流 1.0 使用本機關鍵字規則，不會傳送任務內容至外部 API。聊天室網址只儲存在目前裝置的瀏覽器。</div>
+  <div class="section">專業部門</div>
+  <div class="grid" id="departments">
+    <div class="card dept"><div class="depttop"><span class="ico">📄</span><span class="num">01</span></div><div class="name">行政助理</div><a data-link="admin" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">📚</span><span class="num">02</span></div><div class="name">學習助理</div><a data-link="study" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">💰</span><span class="num">03</span></div><div class="name">財務助理</div><a data-link="finance" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">🏡</span><span class="num">04</span></div><div class="name">生活助理</div><a data-link="life" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">❤️</span><span class="num">05</span></div><div class="name">健康助理</div><a data-link="health" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">🔎</span><span class="num">06</span></div><div class="name">研究助理</div><a data-link="research" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">🌤️</span><span class="num">07</span></div><div class="name">氣象助理</div><a data-link="weather" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+  </div>
+
+  <div class="section">快速工具</div>
+  <div class="tools">
+    <button class="tool" id="newTaskButton" type="button">✍️ 開始新任務</button>
+    <button class="tool" id="settingsButton" type="button">⚙️ 設定聊天室連結</button>
+  </div>
+  <div class="note">聊天室網址只儲存在目前裝置的瀏覽器，不會寫入公開網頁。此版本先以本機關鍵字規則分流，不會呼叫付費 API，也不會自動把任務傳送到其他聊天室。</div>
 </main>
-<footer>PERSONAL AI TEAM · CEO 智慧分流 1.0</footer>
+<footer>PERSONAL AI TEAM · 個人使用入口</footer>
 
 <dialog id="settings">
-<h3>設定聊天室連結</h3>
-<div class="note">請填入各助理的 ChatGPT 聊天室網址。</div>
-<div id="fields"></div>
-<div class="actions">
-<button class="secondary" onclick="document.getElementById('settings').close()">取消</button>
-<button class="primary" onclick="saveLinks()">儲存連結</button>
-</div>
+  <h3 style="margin:0 0 5px">設定聊天室連結</h3>
+  <div class="note">請貼上各聊天室的 ChatGPT 網址。儲存後只保存在這台裝置的瀏覽器。</div>
+  <div id="fields"></div>
+  <div class="actions">
+    <button class="btn secondary" id="cancelSettings" type="button">取消</button>
+    <button class="btn primary" id="saveSettings" type="button">儲存連結</button>
+  </div>
 </dialog>
 
 <script>
-const items=[
-['ceo','00｜CEO 總管中心'],['admin','01｜行政助理'],
-['study','02｜學習助理'],['finance','03｜財務助理'],
-['life','04｜生活助理'],['health','05｜健康助理'],
-['research','06｜研究助理'],['weather','07｜氣象助理']
+'use strict';
+
+const items = [
+  ['ceo','00｜CEO 總管中心'],
+  ['admin','01｜行政助理'],
+  ['study','02｜學習助理'],
+  ['finance','03｜財務助理'],
+  ['life','04｜生活助理'],
+  ['health','05｜健康助理'],
+  ['research','06｜研究助理'],
+  ['weather','07｜氣象助理']
 ];
-const storeKey='personal-ai-team-links-v1';
 
-const departments={
-admin:{name:'01｜行政助理',key:'admin',words:['公文','簽呈','核銷','採購','差旅','報告','函稿','發票','公務','行政','excel','郵件']},
-study:{name:'02｜學習助理',key:'study',words:['預算法','審計法','決算法','考試','讀書','法規','條文','記憶','題目','學習']},
-finance:{name:'03｜財務助理',key:'finance',words:['貸款','利率','利息','債務','本金','月付','理財','預算','財務','分期','現金流']},
-life:{name:'04｜生活助理',key:'life',words:['旅遊','親子','景點','餐廳','住宿','行程','家庭','孩子','幼兒','交通']},
-health:{name:'05｜健康助理',key:'health',words:['運動','健身','跑步','單車','三鐵','肌力','飲食','訓練','睡眠','健康']},
-research:{name:'06｜研究助理',key:'research',words:['搜尋','比較','研究','查詢','最新','政策','新聞','商品','價格','評價']},
-weather:{name:'07｜氣象助理',key:'weather',words:['天氣','氣溫','降雨','空氣品質','aqi','紫外線','颱風','氣象','pm2.5']}
-};
+const storeKey = 'personal-ai-team-links-v1';
+let selectedDepartmentKey = 'ceo';
 
-function getLinks(){
-try{return JSON.parse(localStorage.getItem(storeKey)||'{}')}
-catch(e){return {}}
+function getLinks() {
+  try {
+    return JSON.parse(localStorage.getItem(storeKey) || '{}');
+  } catch (error) {
+    return {};
+  }
 }
-function refresh(){
-const links=getLinks();
-document.querySelectorAll('[data-link]').forEach(a=>{
-const u=links[a.dataset.link];
-a.href=u||'#';
-a.style.opacity=u?'1':'.45';
-a.onclick=e=>{
-if(!u){e.preventDefault();document.getElementById('settings').showModal()}
-};
+
+function refresh() {
+  const links = getLinks();
+  document.querySelectorAll('[data-link]').forEach(function(anchor) {
+    const url = links[anchor.dataset.link];
+    anchor.href = url || '#';
+    anchor.style.opacity = url ? '1' : '.45';
+    anchor.onclick = function(event) {
+      if (!url) {
+        event.preventDefault();
+        document.getElementById('settings').showModal();
+      }
+    };
+  });
+}
+
+function buildFields() {
+  const root = document.getElementById('fields');
+  root.innerHTML = '';
+  const links = getLinks();
+  items.forEach(function(item) {
+    const key = item[0];
+    const labelText = item[1];
+    const label = document.createElement('label');
+    label.textContent = labelText;
+    const input = document.createElement('input');
+    input.type = 'url';
+    input.id = 'url-' + key;
+    input.placeholder = 'https://chatgpt.com/...';
+    input.value = links[key] || '';
+    input.autocomplete = 'url';
+    root.append(label, input);
+  });
+}
+
+function saveLinks() {
+  const links = {};
+  for (const item of items) {
+    const key = item[0];
+    const label = item[1];
+    const value = document.getElementById('url-' + key).value.trim();
+    if (!value) continue;
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol !== 'https:' || (parsed.hostname !== 'chatgpt.com' && !parsed.hostname.endsWith('.chatgpt.com'))) {
+        alert(label + '：請貼上 ChatGPT 的 HTTPS 網址。');
+        return;
+      }
+      links[key] = value;
+    } catch (error) {
+      alert(label + '：網址格式不正確。');
+      return;
+    }
+  }
+  localStorage.setItem(storeKey, JSON.stringify(links));
+  refresh();
+  document.getElementById('settings').close();
+  alert('聊天室連結已儲存在這台裝置。');
+}
+
+function classifyTask(task) {
+  const rules = [
+    {key:'admin', name:'01｜行政助理', words:['公文','簽呈','函稿','核銷','採購','差旅','報告','公務','經費','發票','gmail','郵件','行政']},
+    {key:'study', name:'02｜學習助理', words:['預算法','審計法','決算法','考試','讀書','法條','記憶','題目','申論','學習','複習']},
+    {key:'finance', name:'03｜財務助理', words:['貸款','信貸','利率','月付','本金','利息','債務','保費','預算','現金流','理財','分期']},
+    {key:'life', name:'04｜生活助理', words:['旅遊','旅行','親子','景點','餐廳','住宿','行程','家庭','孩子','幼兒','購物','自駕']},
+    {key:'health', name:'05｜健康助理', words:['運動','訓練','跑步','單車','三鐵','肌力','有氧','飲食','睡眠','健身','重量']},
+    {key:'weather', name:'07｜氣象助理', words:['天氣','氣溫','降雨','下雨','氣象','空氣品質','aqi','pm2.5','紫外線','颱風']},
+    {key:'research', name:'06｜研究助理', words:['搜尋','查證','比較','最新','政策','法規','新聞','資料','研究','產品','價格','評價']}
+  ];
+  const normalized = task.toLowerCase();
+  let best = null;
+  let bestScore = 0;
+  rules.forEach(function(rule) {
+    let score = 0;
+    rule.words.forEach(function(word) {
+      if (normalized.includes(word.toLowerCase())) score += 1;
+    });
+    if (score > bestScore) {
+      best = rule;
+      bestScore = score;
+    }
+  });
+  if (!best) {
+    return {key:'ceo', name:'00｜CEO 總管中心', reason:'目前沒有明確符合的專業關鍵字，先交由 CEO 總管中心判斷。'};
+  }
+  return {key:best.key, name:best.name, reason:'依任務內容中的關鍵字，建議交由此專業助理處理。'};
+}
+
+function analyzeTask() {
+  const task = document.getElementById('taskInput').value.trim();
+  if (!task) {
+    alert('請先輸入任務內容。');
+    document.getElementById('taskInput').focus();
+    return;
+  }
+  const result = classifyTask(task);
+  selectedDepartmentKey = result.key;
+  const date = new Date().toLocaleDateString('zh-TW');
+  const dispatch = [
+    'PERSONAL AI TEAM｜任務派工單',
+    '任務日期：' + date,
+    '建議負責部門：' + result.name,
+    '',
+    '任務目的／需求：',
+    task,
+    '',
+    '處理要求：',
+    '1. 先確認需求及必要假設，不得自行杜撰資料。',
+    '2. 依專業標準完成分析或撰寫。',
+    '3. 提供可直接使用的成果，必要時列出依據、風險及待確認事項。',
+    '',
+    '派工來源：00｜CEO 總管中心'
+  ].join('\n');
+
+  document.getElementById('departmentName').textContent = result.name;
+  document.getElementById('reasonText').textContent = result.reason;
+  document.getElementById('dispatchText').value = dispatch;
+  document.getElementById('resultCard').classList.add('show');
+
+  const links = getLinks();
+  document.getElementById('openNote').textContent = links[result.key]
+    ? '已設定此助理聊天室，可按下方按鈕開啟。'
+    : '尚未設定此助理聊天室網址；可先到「設定聊天室連結」填入。';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function clearTask() {
+  document.getElementById('taskInput').value = '';
+  document.getElementById('dispatchText').value = '';
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('taskInput').focus();
+}
+
+async function copyDispatch() {
+  const text = document.getElementById('dispatchText').value;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('派工單已複製。');
+  } catch (error) {
+    const box = document.getElementById('dispatchText');
+    box.focus();
+    box.select();
+    const copied = document.execCommand('copy');
+    alert(copied ? '派工單已複製。' : '自動複製未成功，請長按文字並選擇複製。');
+  }
+}
+
+function openDepartment(key) {
+  const links = getLinks();
+  const url = links[key];
+  if (url) {
+    window.open(url, '_blank', 'noopener');
+  } else {
+    alert('尚未設定此聊天室網址，請先設定連結。');
+    document.getElementById('settings').showModal();
+  }
+}
+
+document.getElementById('analyzeButton').addEventListener('click', analyzeTask);
+document.getElementById('clearButton').addEventListener('click', clearTask);
+document.getElementById('copyButton').addEventListener('click', copyDispatch);
+document.getElementById('openDepartmentButton').addEventListener('click', function() {
+  openDepartment(selectedDepartmentKey);
 });
-}
-function buildFields(){
-const root=document.getElementById('fields');
-root.innerHTML='';
-const links=getLinks();
-items.forEach(([key,label])=>{
-const l=document.createElement('label');
-l.textContent=label;
-const input=document.createElement('input');
-input.type='url';
-input.id='url-'+key;
-input.placeholder='https://chatgpt.com/...';
-input.value=links[key]||'';
-root.append(l,input);
+document.getElementById('newTaskButton').addEventListener('click', function() {
+  document.getElementById('taskInput').focus();
+  window.scrollTo({top:0, behavior:'smooth'});
 });
-}
-function saveLinks(){
-const links={};
-for(const [key,label] of items){
-const v=document.getElementById('url-'+key).value.trim();
-if(v){
-try{
-const u=new URL(v);
-if(u.protocol!=='https:'||u.hostname!=='chatgpt.com'){
-alert(label+'：請貼上 chatgpt.com 的 HTTPS 網址。');return;
-}
-links[key]=v;
-}catch(e){alert(label+'：網址格式不正確。');return;}
-}
-}
-localStorage.setItem(storeKey,JSON.stringify(links));
-refresh();
-document.getElementById('settings').close();
-alert('聊天室連結已儲存。');
-}
-function analyzeTask(){
-const task=document.getElementById('task').value.trim();
-const result=document.getElementById('result');
-if(!task){alert('請先輸入任務內容。');return;}
-let scores={};
-for(const [key,dept] of Object.entries(departments)){
-scores[key]=dept.words.reduce((n,w)=>n+(task.toLowerCase().includes(w.toLowerCase())?1:0),0);
-}
-const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
-let key=sorted[0][0];
-if(sorted[0][1]===0)key='research';
-const dept=departments[key];
-const complex=task.length>100||['規劃','整合','比較','分析','建置','專案','完整'].some(w=>task.includes(w));
-const links=getLinks();
-const url=links[dept.key]||'';
-let html='<div class="result"><strong>CEO 任務分析結果</strong><br>建議負責部門：'+dept.name+'<br>任務性質：'+(complex?'複雜任務，建議使用派工單':'一般專業任務')+'<br>判斷依據：本機關鍵字規則<br>';
-if(complex){
-const order='任務編號：PAT-'+Date.now()+'\n任務目的：'+task+'\n主責部門：'+dept.name+'\n工作內容：請依任務需求進行資料蒐集、分析及執行。\n交付成果：條理清楚的完整結果、必要表格及資料來源。';
-html+='<p>以下為可複製派工單：</p><textarea id="workorder">'+escapeHtml(order)+'</textarea><div class="actions"><button class="primary" onclick="copyOrder()">複製派工單</button></div>';
-}
-html+='</div>';
-if(url){
-html+=`<div class="actions"><button class="primary" onclick="openDepartment('${dept.key}')">開啟${dept.name}</button></div>`;
-}else{
-html+='<p class="note">尚未設定此部門聊天室網址，請先使用下方設定功能。</p>';
-}
-result.innerHTML=html;
-}
-function escapeHtml(s){
-return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-function copyOrder(){
-const text=document.getElementById('workorder').value;
-if(navigator.clipboard&&navigator.clipboard.writeText){
-navigator.clipboard.writeText(text).then(()=>alert('派工單已複製。')).catch(()=>alert('請長按派工單文字並手動複製。'));
-}else{alert('請長按派工單文字並手動複製。');}
-}
-function openDepartment(key){
-const url=getLinks()[key];
-if(url)window.open(url,'_blank','noopener');
-}
-function clearTask(){
-document.getElementById('task').value='';
-document.getElementById('result').innerHTML='';
-}
+document.getElementById('settingsButton').addEventListener('click', function() {
+  buildFields();
+  document.getElementById('settings').showModal();
+});
+document.getElementById('cancelSettings').addEventListener('click', function() {
+  document.getElementById('settings').close();
+});
+document.getElementById('saveSettings').addEventListener('click', saveLinks);
+
 buildFields();
 refresh();
 </script>
