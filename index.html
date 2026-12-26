@@ -183,12 +183,12 @@ const links=getLinks();
 const url=links[dept.key]||'';
 let html='<div class="result"><strong>CEO 任務分析結果</strong><br>建議負責部門：'+dept.name+'<br>任務性質：'+(complex?'複雜任務，建議使用派工單':'一般專業任務')+'<br>判斷依據：本機關鍵字規則<br>';
 if(complex){
-const order='任務編號：PAT-'+Date.now()+'\\n任務目的：'+task+'\\n主責部門：'+dept.name+'\\n工作內容：請依任務需求進行資料蒐集、分析及執行。\\n交付成果：條理清楚的完整結果、必要表格及資料來源。';
+const order='任務編號：PAT-'+Date.now()+'\n任務目的：'+task+'\n主責部門：'+dept.name+'\n工作內容：請依任務需求進行資料蒐集、分析及執行。\n交付成果：條理清楚的完整結果、必要表格及資料來源。';
 html+='<p>以下為可複製派工單：</p><textarea id="workorder">'+escapeHtml(order)+'</textarea><div class="actions"><button class="primary" onclick="copyOrder()">複製派工單</button></div>';
 }
 html+='</div>';
 if(url){
-html+='<div class="actions"><button class="primary" onclick="openDepartment(\\''+dept.key+'\\')">開啟'+dept.name+'</button></div>';
+html+=`<div class="actions"><button class="primary" onclick="openDepartment('${dept.key}')">開啟${dept.name}</button></div>`;
 }else{
 html+='<p class="note">尚未設定此部門聊天室網址，請先使用下方設定功能。</p>';
 }
