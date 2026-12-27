@@ -1,0 +1,36 @@
+# Offline-only local candidate, not authorized for deployment.
+name = "personal-ai-team-step05c-local"
+main = "src/phase05c.js"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+
+[dev]
+ip = "127.0.0.1"
+port = 8790
+
+[vars]
+CANDIDATE_KIND = "local"
+APP_ORIGIN = "http://127.0.0.1:8790"
+AI_MODE = "disabled"
+ACCESS_AUDIENCE = "pat05c-local-fixture"
+OWNER_EMAIL = "owner@example.invalid"
+
+[access.dev]
+aud = "pat05c-local-fixture"
+[access.dev.identity]
+email = "owner@example.invalid"
+
+[[durable_objects.bindings]]
+name = "SECURE_SESSIONS"
+class_name = "SessionGate05B"
+[[durable_objects.bindings]]
+name = "SECURE_LEDGER"
+class_name = "BudgetLedger05B"
+[[migrations]]
+tag = "pat05c-local-v1"
+new_sqlite_classes = ["SessionGate05B", "BudgetLedger05B"]
+
+[observability]
+enabled = false
+# LEDGER_HMAC_KEY: harness generates a random ephemeral fixture secret.

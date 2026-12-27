@@ -1,0 +1,29 @@
+# INERT STAGING TEMPLATE. DO NOT DEPLOY. Requires distinct explicit approval.
+# No routes, preview URLs, public workers.dev or simulated Access identities.
+name = "personal-ai-team-step05c-staging"
+main = "src/phase05c.js"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+
+[vars]
+CANDIDATE_KIND = "staging"
+APP_ORIGIN = "https://staging.invalid"
+AI_MODE = "disabled"
+ACCESS_AUDIENCE = "REPLACE_WITH_ACCESS_AUDIENCE"
+OWNER_EMAIL = "owner@example.invalid"
+
+[[durable_objects.bindings]]
+name = "SECURE_SESSIONS"
+class_name = "SessionGate05B"
+[[durable_objects.bindings]]
+name = "SECURE_LEDGER"
+class_name = "BudgetLedger05B"
+[[migrations]]
+tag = "pat05c-staging-v1"
+new_sqlite_classes = ["SessionGate05B", "BudgetLedger05B"]
+
+[observability]
+enabled = false
+# Deployment/route/Access setup and real HMAC secret creation require explicit approval.
+# No provider keys, no real AI path; staging always disabled irrespective of AI_MODE.
