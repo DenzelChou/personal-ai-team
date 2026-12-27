@@ -1,0 +1,20 @@
+# Local-only dependency installations and Cloudflare/Node development output.
+/.runtime-*/
+/.wrangler/
+node_modules/
+.wrangler/
+# Credentials must never be committed, including at repository root.
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+# Local test databases and logs (never commit ledger snapshots).
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
