@@ -1,0 +1,21 @@
+# STEP 04A isolated candidate config. No deployment authorized.
+# The original wrangler.toml continues to point to the STEP 03C offline entry.
+name = "personal-ai-team-api"
+main = "src/phase04.js"
+compatibility_date = "2026-12-28"
+
+[vars]
+ALLOWED_ORIGIN = "https://denzelchou.github.io"
+AI_MODE = "disabled"
+
+[[durable_objects.bindings]]
+name = "BUDGET_LEDGER"
+class_name = "BudgetLedger"
+
+[[migrations]]
+tag = "pat-budget-v1"
+new_sqlite_classes = ["BudgetLedger"]
+
+# API_ACCESS_TOKEN: separate Cloudflare Secret, not a provider key.
+# Future provider secrets: OPENAI_API_KEY, GEMINI_API_KEY.
+# Live provider dispatch is intentionally blocked in code in STEP 04A.
