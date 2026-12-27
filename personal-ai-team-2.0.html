@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10243a"><meta name="apple-mobile-web-app-capable" content="yes"><title>PERSONAL AI TEAM 2.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172536;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:linear-gradient(145deg,#10243a,#245b8f);color:white;padding:calc(22px + env(safe-area-inset-top)) 20px 24px}h1{font-size:25px;margin:6px 0}h2{font-size:17px;margin:0 0 12px}main{max-width:760px;margin:auto;padding:16px}section{background:white;border:1px solid #dce4ed;border-radius:16px;padding:16px;margin-bottom:14px}.muted,small{color:#596b7d;font-size:13px;line-height:1.6}textarea,input{font:inherit;width:100%;border:1px solid #b9c9d8;border-radius:10px;padding:12px}textarea{min-height:120px;resize:vertical}button,a.launch{font:inherit;font-size:14px;font-weight:650;border:0;border-radius:10px;padding:11px 14px;background:#245b8f;color:white;cursor:pointer;text-decoration:none;display:inline-block}button.alt{background:#e8eff6;color:#173b60}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dept{border:1px solid #dce4ed;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.dept button{align-self:flex-start}.tag{background:#e8eff6;color:#245b8f;padding:5px 10px;border-radius:20px;font-size:13px}li{margin:8px 0;line-height:1.5}label{display:block;margin:12px 0 5px;font-size:14px}dialog{border:0;border-radius:16px;width:min(92vw,540px);max-height:85vh;overflow:auto;padding:18px}dialog::backdrop{background:#10243a88}[hidden]{display:none!important}footer{text-align:center;color:#596b7d;font-size:12px;padding:10px}
+</style></head><body>
+<header><small style="color:#dce8f4">YOUR PERSONAL AI MANAGEMENT SYSTEM</small><h1>PERSONAL AI TEAM</h1>00｜CEO 總管中心・智慧任務分流 2.0</header>
+<main><section><h2>CEO 任務入口</h2><label for="taskInput">任務內容</label><textarea id="taskInput" placeholder="例如：規劃親子旅遊，查詢天氣及景點票價並估算預算"></textarea><div class="actions"><button id="analyze">分析任務</button><button class="alt" id="clear">清除</button></div></section>
+<section id="result" hidden><h2>分流結果</h2><div id="lead"></div><p id="reason" class="muted"></p><ol id="order"></ol><label for="dispatch">派工單 2.0</label><textarea id="dispatch" readonly rows="14" style="min-height:270px"></textarea><div class="actions"><button id="copy">複製派工單</button></div><p id="status" class="muted" aria-live="polite"></p><div id="resultLinks" class="actions"></div></section>
+<section><h2>總管與專業部門</h2><div class="grid" id="departments"></div><div class="actions"><button class="alt" id="settingsBtn">設定聊天室連結</button><button class="alt" id="newTask">開始新任務</button></div><p class="muted">網址保存在目前瀏覽器。分流在本機執行，不使用付費 API，不會自動傳送訊息。</p></section></main>
+<dialog id="settings"><h2>設定聊天室連結</h2><p class="muted">連結只存於此瀏覽器。</p><div id="fields"></div><div class="actions"><button id="save">儲存連結</button><button class="alt" id="cancel">取消</button></div></dialog>
+<footer>PERSONAL AI TEAM · 2.0</footer>
+<script>
+'use strict';
+const storeKey='personal-ai-team-links-v1';
+const items=[
+['ceo','00｜CEO 總管中心','👑'],['admin','01｜行政助理','📄'],['study','02｜學習助理','📚'],['finance','03｜財務助理','💰'],['life','04｜生活助理','🏡'],['health','05｜健康助理','❤️'],['research','06｜研究助理','🔎'],['weather','07｜氣象助理','🌤️']];
+const rules=[
+{key:'admin',words:['公文','簽呈','函稿','核銷','採購','差旅','公務','發票','行政','郵件','excel','gmail'],output:'正式文稿、表格或行政處理步驟'},
+{key:'study',words:['預算法','審計法','決算法','考試','讀書','法條','申論','學習','複習','多益','單字'],output:'重點整理、讀書計畫或練習題'},
+{key:'finance',words:['貸款','信貸','利率','月付','本金','利息','債務','保費','預算','現金流','理財','分期','財務','費用'],output:'財務試算、假設及風險'},
+{key:'life',words:['旅遊','旅行','親子','景點','餐廳','住宿','行程','家庭','孩子','幼兒','自駕','育兒'],output:'生活或旅遊安排及注意事項'},
+{key:'health',words:['運動','訓練','跑步','單車','三鐵','肌力','有氧','飲食','睡眠','健身','重訓'],output:'訓練安排、恢復及安全提醒'},
+{key:'research',words:['搜尋','查證','比較','最新','政策','法規','新聞','研究','產品','價格','評價','查詢'],output:'查證結果、來源及比較'},
+{key:'weather',words:['天氣','氣溫','降雨','下雨','氣象','空氣品質','aqi','pm2.5','紫外線','颱風'],output:'天氣與空氣品質資料及更新時間'}];
+const $=id=>document.getElementById(id);
+const name=k=>items.find(i=>i[0]===k)?.[1]||k;
+function getLinks(){try{const obj=JSON.parse(localStorage.getItem(storeKey)||'{}');return obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:{}}catch(e){return {}}}
+function valid(v){try{const u=new URL(v);return u.protocol==='https:'&&(u.hostname==='chatgpt.com'||u.hostname.endsWith('.chatgpt.com'))}catch(e){return false}}
+function settings(){const links=getLinks();$('fields').replaceChildren();items.forEach(([k,n])=>{const l=document.createElement('label');l.textContent=n;l.htmlFor='url-'+k;const i=document.createElement('input');i.id='url-'+k;i.type='url';i.placeholder='https://chatgpt.com/...';i.value=links[k]||'';$('fields').append(l,i)});$('settings').showModal()}
+function refresh(){const links=getLinks();$('departments').replaceChildren();items.forEach(([k,n,ico])=>{const d=document.createElement('div');d.className='dept';const t=document.createElement('strong');t.textContent=ico+' '+n;const b=document.createElement('button');b.className='alt';b.textContent='開啟聊天室 ↗';b.onclick=()=>openDept(k);d.append(t,b);$('departments').append(d)})}
+function openDept(k){const url=getLinks()[k];if(valid(url)){window.open(url,'_blank','noopener')}else{settings()}}
+function classify(task){
+const t=task.toLowerCase();
+const scored=rules.map((r,i)=>({...r,i,hits:r.words.filter(w=>t.includes(w.toLowerCase()))})).filter(r=>r.hits.length);
+if(!scored.length)return {lead:'ceo',ordered:[],hits:[]};
+scored.sort((a,b)=>b.hits.length-a.hits.length||a.i-b.i);
+let lead=scored[0].key;
+// Explicit intent patterns override broad supporting terms.
+if(/旅遊|旅行|親子行程|景點/.test(t)&&scored.some(r=>r.key==='life'))lead='life';
+else if(/貸款|信貸|債務|現金流/.test(t))lead='finance';
+else if(/考試|讀書計畫|多益/.test(t))lead='study';
+const selected=scored.filter(r=>r.key===lead||r.hits.length>=2||['research','weather'].includes(r.key));
+const priority=['research','weather','admin','study','finance','health','life'];
+const support=selected.filter(r=>r.key!==lead).sort((a,b)=>priority.indexOf(a.key)-priority.indexOf(b.key));
+return {lead,ordered:support.map(r=>r.key).concat(lead),hits:selected.map(r=>name(r.key)+'：'+r.hits.join('、'))};
+}
+let current=null;
+function analyze(){
+const task=$('taskInput').value.trim();if(!task){alert('請先輸入任務內容。');$('taskInput').focus();return}
+const c=classify(task);current=c;
+$('lead').textContent='主責：'+name(c.lead)+'；協辦：'+(c.ordered.filter(k=>k!==c.lead).map(name).join('、')||'無');
+$('reason').textContent=c.hits.length?'命中關鍵字：'+c.hits.join('；')+'。規則式建議，請依實際需求確認。':'未命中明確關鍵字，先交 CEO 判斷。';
+$('order').replaceChildren();$('resultLinks').replaceChildren();
+const order=c.ordered.length?c.ordered:['ceo'];
+order.forEach((k,i)=>{const li=document.createElement('li');li.textContent=name(k)+'｜'+(k===c.lead?'主責整合':'協辦提供資料');$('order').append(li);const b=document.createElement('button');b.className='alt';b.textContent='開啟 '+name(k).slice(0,2);b.onclick=()=>openDept(k);$('resultLinks').append(b)});
+const d=new Date();const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const id='PAT-'+date.replaceAll('-','')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
+const lines=['PERSONAL AI TEAM｜派工單 2.0','任務編號：'+id,'任務日期：'+date,'主責部門：'+name(c.lead),'協辦部門：'+(order.filter(k=>k!==c.lead).map(name).join('、')||'無'),'','任務目的／使用者需求：',task,'','建議執行順序：',...order.map((k,i)=>`${i+1}. ${name(k)}：${rules.find(r=>r.key===k)?.output||'確認需求及分工'}。`),'','交付格式：','1. 結論與可直接使用的成果。','2. 資料來源、假設與風險；不確定事項明確標示。','3. 待確認事項及下一步。','4. 協辦先回傳成果給使用者，再由主責整合；最後交 CEO 審核。','派工來源：00｜CEO 總管中心'];
+$('dispatch').value=lines.join('\n');$('status').textContent='';$('result').hidden=false;$('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function clear(){ $('taskInput').value='';$('dispatch').value='';$('result').hidden=true;current=null;$('taskInput').focus(); }
+$('analyze').onclick=analyze;$('clear').onclick=clear;$('newTask').onclick=clear;$('settingsBtn').onclick=settings;$('cancel').onclick=()=>$('settings').close();
+$('save').onclick=()=>{const links=getLinks();for(const [k,n] of items){const v=$('url-'+k).value.trim();if(v&&!valid(v)){alert(n+'：請輸入有效的 ChatGPT HTTPS 網址。');return}if(v)links[k]=v;else delete links[k]}try{localStorage.setItem(storeKey,JSON.stringify(links));$('settings').close();refresh();alert('連結已儲存。')}catch(e){alert('無法儲存，請確認瀏覽器允許本機儲存。')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('dispatch').value);$('status').textContent='派工單已複製。'}catch(e){$('dispatch').focus();$('dispatch').select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('status').textContent=ok?'派工單已複製。':'請長按派工單文字並選擇複製。'}};
+refresh();
+</script></body></html>
