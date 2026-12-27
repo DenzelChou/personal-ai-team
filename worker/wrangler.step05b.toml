@@ -1,0 +1,41 @@
+# STEP05B isolated local test candidate only. Do not deploy this configuration.
+# Original Worker, configs, frontends and namespaces are untouched.
+name = "personal-ai-team-step05b-local"
+main = "src/phase05b.js"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+
+[dev]
+ip = "127.0.0.1"
+port = 8790
+
+[vars]
+APP_ORIGIN = "http://127.0.0.1:8790"
+AI_MODE = "disabled"
+ACCESS_AUDIENCE = "pat05b-local-fixture"
+OWNER_EMAIL = "owner@example.invalid"
+
+# Only for locally simulated ctx.access; not a production Access policy.
+[access.dev]
+aud = "pat05b-local-fixture"
+[access.dev.identity]
+email = "owner@example.invalid"
+
+[[durable_objects.bindings]]
+name = "SECURE_SESSIONS"
+class_name = "SessionGate05B"
+
+[[durable_objects.bindings]]
+name = "SECURE_LEDGER"
+class_name = "BudgetLedger05B"
+
+[[migrations]]
+tag = "pat05b-local-v1"
+new_sqlite_classes = ["SessionGate05B", "BudgetLedger05B"]
+
+[observability]
+enabled = false
+
+# LEDGER_HMAC_KEY: use a randomly generated local test secret in the offline harness.
+# Never include a production key; no provider key is read by this entrypoint.
