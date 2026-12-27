@@ -1,0 +1,10 @@
+# Never commit local credentials or tooling output.
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+node_modules/
+.wrangler/
+coverage/

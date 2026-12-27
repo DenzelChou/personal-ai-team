@@ -1,0 +1,11 @@
+# STEP 03C: local foundation only. Do not deploy this file until authorized.
+name = "personal-ai-team-api"
+main = "src/index.js"
+compatibility_date = "2026-12-28"
+
+[vars]
+# Proposed GitHub Pages origin; confirm the exact published origin before deployment.
+ALLOWED_ORIGIN = "https://denzelchou.github.io"
+
+# API_ACCESS_TOKEN must be configured as a Cloudflare Secret in the future.
+# No OpenAI/Gemini keys, provider integration, paid API or deployment in STEP 03C.
