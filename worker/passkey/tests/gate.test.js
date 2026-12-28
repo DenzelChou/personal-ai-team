@@ -81,3 +81,29 @@ test('public login shell strict CSP; invalid origin or absent real secret fails 
  assert.equal((await worker.fetch(new Request(origin+'/login'),{...env,LEDGER_HMAC_KEY:''})).status,503);
  assert.equal((await worker.fetch(new Request(origin+'/app.js',{headers:{'Cf-Access-Authenticated-User-Email':'fake','Cf-Access-Jwt-Assertion':'fake'}}),env)).status,503); // absent binding fails closed
 });
+
+test('iOS POST origin regression: only Passkey clients override referrer policy; server keeps exact-origin protection',async()=>{
+ const x=await enrolled(),session=await login(x);assert.ok(session.ok);
+ const cookie='__Host-pat05c2='+session.token;
+ const env={...x.env,PASSKEY_GATE:{idFromName:()=>0,get:()=>({fetch:async(url,init)=>{
+   const action=new URL(url).pathname.slice(1),body=JSON.parse(init.body);
+   return Response.json(await x.store[action](body));
+ }})}};
+ for(const path of ['/login.js','/app.js']){
+   const r=await worker.fetch(new Request(origin+path,{headers:{Cookie:cookie}}),env);assert.equal(r.status,200);
+   assert.equal(r.headers.get('Referrer-Policy'),'no-referrer');
+   const js=await r.text();assert.match(js,/referrerPolicy:'strict-origin'/);assert.doesNotMatch(js,/referrerPolicy:'no-referrer'/);
+   assert.match(js,/mode:'same-origin'/);assert.match(js,/redirect:'error'/);
+ }
+ const post=(path,body,headers)=>worker.fetch(new Request(origin+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie,...headers},body:JSON.stringify(body)}),env);
+ const auth={'X-PAT-Auth':'1','Sec-Fetch-Site':'same-origin'};
+ for(const headers of [{...auth,Origin:'null'},{...auth,Origin:'https://evil.invalid'},auth,{...auth,Origin:origin,'Sec-Fetch-Site':'cross-site'},{Origin:origin,'Sec-Fetch-Site':'same-origin'}]){
+   const r=await post('/auth/begin',{kind:'login'},headers);assert.equal(r.status,403);assert.equal((await r.json()).error.code,'ORIGIN_NOT_ALLOWED');
+ }
+ assert.equal((await post('/auth/begin',{kind:'login'},{...auth,Origin:origin})).status,200);
+ const csrf=(await x.store.session({token:session.token,action:'csrf'})).csrf;
+ const logout={'X-PAT-CSRF':csrf,'Sec-Fetch-Site':'same-origin'};
+ const denied=await post('/api/logout',{}, {...logout,Origin:'null'});assert.equal(denied.status,403);assert.equal((await denied.json()).error.code,'ORIGIN_NOT_ALLOWED');
+ assert.equal((await post('/api/logout',{}, {...logout,Origin:origin})).status,200);
+ assert.equal((await x.store.session({token:session.token,action:'check'})).ok,false);
+});

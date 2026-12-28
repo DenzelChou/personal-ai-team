@@ -10,7 +10,8 @@ let busy=false,pending=null;
 function state(s){$('status').textContent=s}
 function reflect(){for(const k of ['signIn','enroll','recover'])$(k).disabled=busy||Boolean(pending);for(const k of ['verify','cancel']){$(k).hidden=!pending;$(k).disabled=busy;}}
 async function post(path,body){
-  const r=await fetch(path,{method:'POST',credentials:'same-origin',redirect:'error',mode:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-PAT-Auth':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+  // Safari sends Origin: null for same-origin POST with no-referrer. Keep strict Origin validation and omit the referrer path.
+  const r=await fetch(path,{method:'POST',credentials:'same-origin',redirect:'error',mode:'same-origin',cache:'no-store',referrerPolicy:'strict-origin',headers:{'Content-Type':'application/json','X-PAT-Auth':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
   if(!r.ok||!/^application\/json(?:;|$)/i.test(r.headers.get('Content-Type')||''))throw Error('REJECTED');
   // Bounded before JSON parse; auth response only contains options or a status.
   const reader=r.body.getReader(),parts=[];let n=0;
