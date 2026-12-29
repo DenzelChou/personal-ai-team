@@ -51,6 +51,7 @@ dialog{border:0;border-radius:18px;width:min(92vw,540px);max-height:85vh;overflo
 dialog::backdrop{background:#0b1726a8}
 label{display:block;font-size:12px;font-weight:750;margin:12px 0 5px}
 input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:inherit;font-size:14px}
+.dept{min-width:0;overflow-wrap:anywhere}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -58,7 +59,7 @@ input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:i
 <header>
   <div class="kicker">YOUR PERSONAL AI MANAGEMENT SYSTEM</div>
   <div class="brand">PERSONAL AI TEAM</div>
-  <div class="sub">00｜CEO 總管中心・智慧任務分流 1.1</div>
+  <div class="sub">00｜CEO 總管中心・智慧任務分流 1.1｜學習子部門</div>
 </header>
 <main>
   <div class="section">CEO 任務入口</div>
@@ -101,6 +102,8 @@ input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:i
   <div class="grid" id="departments">
     <div class="card dept"><div class="depttop"><span class="ico">📄</span><span class="num">01</span></div><div class="name">行政助理</div><a data-link="admin" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">📚</span><span class="num">02</span></div><div class="name">學習助理</div><a data-link="study" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">📊</span><span class="num">02-A</span></div><div class="name">金研院理財規劃考試</div><a data-link="studyA" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">🔤</span><span class="num">02-B</span></div><div class="name">多益500分專屬教室</div><a data-link="studyB" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">💰</span><span class="num">03</span></div><div class="name">財務助理</div><a data-link="finance" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">🏡</span><span class="num">04</span></div><div class="name">生活助理</div><a data-link="life" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">❤️</span><span class="num">05</span></div><div class="name">健康助理</div><a data-link="health" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
@@ -114,13 +117,13 @@ input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:i
     <button class="tool" id="newTaskButton" type="button">✍️ 開始新任務</button>
     <button class="tool" id="settingsButton" type="button">⚙️ 設定聊天室連結</button>
   </div>
-  <div class="note">聊天室網址只儲存在目前裝置的瀏覽器，不會寫入公開網頁。此版本先以本機關鍵字規則分流，不會呼叫付費 API，也不會自動把任務傳送到其他聊天室。</div>
+  <div class="note">聊天室網址只儲存在目前裝置的瀏覽器，不會寫入公開網頁。此版本以本機關鍵字規則分流，並非真正的 AI 判斷；不會呼叫付費 API 或將任務自動傳送到其他聊天室。</div>
 </main>
 <footer>PERSONAL AI TEAM · 個人使用入口</footer>
 
 <dialog id="settings">
   <h3 style="margin:0 0 5px">設定聊天室連結</h3>
-  <div class="note">請貼上各聊天室的 ChatGPT 網址。儲存後只保存在這台裝置的瀏覽器。</div>
+  <div class="note">請貼上各聊天室的 ChatGPT 網址。原有連結會沿用；02-A、02-B 獨立儲存。留空不會刪除已設定的連結。儲存後只保存在這台裝置的瀏覽器。</div>
   <div id="fields"></div>
   <div class="actions">
     <button class="btn secondary" id="cancelSettings" type="button">取消</button>
@@ -135,6 +138,8 @@ const items = [
   ['ceo','00｜CEO 總管中心'],
   ['admin','01｜行政助理'],
   ['study','02｜學習助理'],
+  ['studyA','02-A｜金研院理財規劃考試助理'],
+  ['studyB','02-B｜多益500分專屬教室'],
   ['finance','03｜財務助理'],
   ['life','04｜生活助理'],
   ['health','05｜健康助理'],
@@ -144,26 +149,49 @@ const items = [
 ];
 
 const storeKey = 'personal-ai-team-links-v1';
+const studyStoreKey = 'personal-ai-team-study-links-v1';
+const studyKeys = new Set(['studyA', 'studyB']);
+let settingsSnapshot = {};
+function readStore(key) {
+  const data = JSON.parse(localStorage.getItem(key) || '{}');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid stored links');
+  return data;
+}
+function validChatURL(value) {
+  if (typeof value !== 'string' || !value) return false;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' && !u.username && !u.password &&
+      (u.hostname === 'chatgpt.com' || u.hostname.endsWith('.chatgpt.com'));
+  } catch (error) { return false; }
+}
 let selectedDepartmentKey = 'ceo';
 
 function getLinks() {
-  try {
-    return JSON.parse(localStorage.getItem(storeKey) || '{}');
-  } catch (error) {
-    return {};
-  }
+  let oldLinks = {}, subLinks = {};
+  try { oldLinks = readStore(storeKey); } catch (error) {}
+  try { subLinks = readStore(studyStoreKey); } catch (error) {}
+  const combined = Object.assign({}, oldLinks);
+  for (const key of studyKeys) combined[key] = subLinks[key];
+  return combined;
+}
+
+function showSettings() {
+  buildFields();
+  document.getElementById('settings').showModal();
 }
 
 function refresh() {
   const links = getLinks();
   document.querySelectorAll('[data-link]').forEach(function(anchor) {
-    const url = links[anchor.dataset.link];
+    const value = links[anchor.dataset.link];
+    const url = validChatURL(value) ? value : '';
     anchor.href = url || '#';
-    anchor.style.opacity = url ? '1' : '.45';
+    anchor.style.opacity = url ? '1' : '.65';
     anchor.onclick = function(event) {
       if (!url) {
         event.preventDefault();
-        document.getElementById('settings').showModal();
+        showSettings();
       }
     };
   });
@@ -173,47 +201,68 @@ function buildFields() {
   const root = document.getElementById('fields');
   root.innerHTML = '';
   const links = getLinks();
+  settingsSnapshot = {};
   items.forEach(function(item) {
     const key = item[0];
-    const labelText = item[1];
     const label = document.createElement('label');
-    label.textContent = labelText;
+    label.textContent = item[1];
+    label.htmlFor = 'url-' + key;
     const input = document.createElement('input');
     input.type = 'url';
     input.id = 'url-' + key;
     input.placeholder = 'https://chatgpt.com/...';
-    input.value = links[key] || '';
+    input.value = typeof links[key] === 'string' ? links[key] : '';
+    settingsSnapshot[key] = input.value;
     input.autocomplete = 'url';
     root.append(label, input);
   });
 }
 
 function saveLinks() {
-  const links = {};
-  for (const item of items) {
-    const key = item[0];
-    const label = item[1];
+  const edits = [];
+  for (const [key, label] of items) {
     const value = document.getElementById('url-' + key).value.trim();
-    if (!value) continue;
-    try {
-      const parsed = new URL(value);
-      if (parsed.protocol !== 'https:' || (parsed.hostname !== 'chatgpt.com' && !parsed.hostname.endsWith('.chatgpt.com'))) {
-        alert(label + '：請貼上 ChatGPT 的 HTTPS 網址。');
-        return;
-      }
-      links[key] = value;
-    } catch (error) {
-      alert(label + '：網址格式不正確。');
+    // Preserve all existing values unless a new non-empty URL was explicitly entered.
+    if (!value || value === settingsSnapshot[key]) continue;
+    if (!validChatURL(value)) {
+      alert(label + '：請貼上有效的 ChatGPT HTTPS 網址。');
       return;
     }
+    edits.push([key, value]);
   }
-  localStorage.setItem(storeKey, JSON.stringify(links));
+  try {
+    // Re-read at save time so settings from other tabs are not lost.
+    const oldEdits = edits.filter(([key]) => !studyKeys.has(key));
+    const subEdits = edits.filter(([key]) => studyKeys.has(key));
+    const pending = [];
+    for (const [key, group] of [[storeKey, oldEdits], [studyStoreKey, subEdits]]) {
+      if (!group.length) continue;
+      const data = readStore(key);
+      for (const [id, value] of group) data[id] = value;
+      pending.push([key, JSON.stringify(data)]);
+    }
+    for (const [key, value] of pending) localStorage.setItem(key, value);
+  } catch (error) {
+    alert('部分或全部設定未能儲存（瀏覽器儲存空間或原有資料格式異常）。請重新開啟設定確認，原有資料不會被主動清除。');
+    return;
+  }
   refresh();
+  updateOpenNote(selectedDepartmentKey);
   document.getElementById('settings').close();
   alert('聊天室連結已儲存在這台裝置。');
 }
 
 function classifyTask(task) {
+  const normalized = task.toLowerCase();
+  const studyA = /02[-－–]a|金研院|理財規劃(?:實務|考試|證照)|理規考試/.test(normalized) ||
+    (/理財規劃/.test(normalized) && /讀書|考題|考試|複習|測驗|題庫|章節/.test(normalized));
+  const studyB = /02[-－–]b|多益|toeic|商務英文|多益500/.test(normalized);
+  const systemTask = /github|cloudflare|控制台|系統程式碼|系統部署|正式部署|權限隔離|防越權|助理入口|聊天室連結|跨部門自動化|新增助理|新增.{1,12}助理|修改.{1,12}助理|api整合/.test(normalized);
+  if (systemTask || (studyA && studyB)) {
+    return {key:'ceo', name:'00｜CEO 總管中心', reason:'系統管理或跨子部門任務應先由 CEO 總管中心統籌。'};
+  }
+  if (studyA) return {key:'studyA', name:'02-A｜金研院理財規劃考試助理', reason:'辨識為金研院理財規劃考試或證照學習需求。'};
+  if (studyB) return {key:'studyB', name:'02-B｜多益500分專屬教室', reason:'辨識為多益或商務英文學習需求。'};
   const rules = [
     {key:'game', name:'08｜遊戲助理', words:['七騎士','re:birth','rebirth','re：birth','reborn','遊戲','手遊','電玩','無課','課金','抽卡','配隊','英雄培養','英雄養成','角色養成','遊戲攻略','競技場','pve','pvp','副本','刷圖']},
     {key:'admin', name:'01｜行政助理', words:['公文','簽呈','函稿','核銷','採購','差旅','報告','公務','經費','發票','gmail','郵件','行政']},
@@ -224,7 +273,6 @@ function classifyTask(task) {
     {key:'weather', name:'07｜氣象助理', words:['天氣','氣溫','降雨','下雨','氣象','空氣品質','aqi','pm2.5','紫外線','颱風']},
     {key:'research', name:'06｜研究助理', words:['搜尋','查證','比較','最新','政策','法規','新聞','資料','研究','產品','價格','評價']}
   ];
-  const normalized = task.toLowerCase();
   let best = null;
   let bestScore = 0;
   rules.forEach(function(rule) {
@@ -275,11 +323,14 @@ function analyzeTask() {
   document.getElementById('dispatchText').value = dispatch;
   document.getElementById('resultCard').classList.add('show');
 
-  const links = getLinks();
-  document.getElementById('openNote').textContent = links[result.key]
-    ? '已設定此助理聊天室，可按下方按鈕開啟。'
-    : '尚未設定此助理聊天室網址；可先到「設定聊天室連結」填入。';
+  updateOpenNote(result.key);
   document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function updateOpenNote(key) {
+  document.getElementById('openNote').textContent = validChatURL(getLinks()[key])
+    ? '已設定此助理聊天室，可按按鈕開啟。'
+    : '尚未設定此助理聊天室網址；可先到「設定聊天室連結」填入。';
 }
 
 function clearTask() {
@@ -307,11 +358,11 @@ async function copyDispatch() {
 function openDepartment(key) {
   const links = getLinks();
   const url = links[key];
-  if (url) {
+  if (validChatURL(url)) {
     window.open(url, '_blank', 'noopener');
   } else {
-    alert('尚未設定此聊天室網址，請先設定連結。');
-    document.getElementById('settings').showModal();
+    alert('尚未設定有效的聊天室網址，請先設定連結。');
+    showSettings();
   }
 }
 
@@ -325,10 +376,7 @@ document.getElementById('newTaskButton').addEventListener('click', function() {
   document.getElementById('taskInput').focus();
   window.scrollTo({top:0, behavior:'smooth'});
 });
-document.getElementById('settingsButton').addEventListener('click', function() {
-  buildFields();
-  document.getElementById('settings').showModal();
-});
+document.getElementById('settingsButton').addEventListener('click', showSettings);
 document.getElementById('cancelSettings').addEventListener('click', function() {
   document.getElementById('settings').close();
 });
@@ -336,6 +384,12 @@ document.getElementById('saveSettings').addEventListener('click', saveLinks);
 
 buildFields();
 refresh();
+window.addEventListener('storage', function(event) {
+  if (event.key === storeKey || event.key === studyStoreKey || event.key === null) {
+    refresh();
+    updateOpenNote(selectedDepartmentKey);
+  }
+});
 </script>
 </body>
 </html>
