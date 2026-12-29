@@ -58,7 +58,7 @@ input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:i
 <header>
   <div class="kicker">YOUR PERSONAL AI MANAGEMENT SYSTEM</div>
   <div class="brand">PERSONAL AI TEAM</div>
-  <div class="sub">00｜CEO 總管中心・智慧任務分流 1.0</div>
+  <div class="sub">00｜CEO 總管中心・智慧任務分流 1.1</div>
 </header>
 <main>
   <div class="section">CEO 任務入口</div>
@@ -106,6 +106,7 @@ input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:i
     <div class="card dept"><div class="depttop"><span class="ico">❤️</span><span class="num">05</span></div><div class="name">健康助理</div><a data-link="health" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">🔎</span><span class="num">06</span></div><div class="name">研究助理</div><a data-link="research" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">🌤️</span><span class="num">07</span></div><div class="name">氣象助理</div><a data-link="weather" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">🎮</span><span class="num">08</span></div><div class="name">遊戲助理</div><a data-link="game" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
   </div>
 
   <div class="section">快速工具</div>
@@ -138,7 +139,8 @@ const items = [
   ['life','04｜生活助理'],
   ['health','05｜健康助理'],
   ['research','06｜研究助理'],
-  ['weather','07｜氣象助理']
+  ['weather','07｜氣象助理'],
+  ['game','08｜遊戲助理']
 ];
 
 const storeKey = 'personal-ai-team-links-v1';
@@ -213,6 +215,7 @@ function saveLinks() {
 
 function classifyTask(task) {
   const rules = [
+    {key:'game', name:'08｜遊戲助理', words:['七騎士','re:birth','rebirth','re：birth','reborn','遊戲','手遊','電玩','無課','課金','抽卡','配隊','英雄培養','英雄養成','角色養成','遊戲攻略','競技場','pve','pvp','副本','刷圖']},
     {key:'admin', name:'01｜行政助理', words:['公文','簽呈','函稿','核銷','採購','差旅','報告','公務','經費','發票','gmail','郵件','行政']},
     {key:'study', name:'02｜學習助理', words:['預算法','審計法','決算法','考試','讀書','法條','記憶','題目','申論','學習','複習']},
     {key:'finance', name:'03｜財務助理', words:['貸款','信貸','利率','月付','本金','利息','債務','保費','預算','現金流','理財','分期']},
@@ -229,6 +232,7 @@ function classifyTask(task) {
     rule.words.forEach(function(word) {
       if (normalized.includes(word.toLowerCase())) score += 1;
     });
+    if (rule.key === 'game' && /七騎士|re[:：]?\s*birth|re\s*born|遊戲助理/.test(normalized)) score += 3;
     if (score > bestScore) {
       best = rule;
       bestScore = score;
