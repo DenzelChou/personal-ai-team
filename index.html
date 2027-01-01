@@ -104,6 +104,7 @@ input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:i
     <div class="card dept"><div class="depttop"><span class="ico">📚</span><span class="num">02</span></div><div class="name">學習助理</div><a data-link="study" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">📊</span><span class="num">02-A</span></div><div class="name">金研院理財規劃考試</div><a data-link="studyA" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">🔤</span><span class="num">02-B</span></div><div class="name">多益500分專屬教室</div><a data-link="studyB" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
+    <div class="card dept"><div class="depttop"><span class="ico">🤖</span><span class="num">02-C</span></div><div class="name">AI 知識專屬教室</div><a data-link="studyC" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">💰</span><span class="num">03</span></div><div class="name">財務助理</div><a data-link="finance" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">🏡</span><span class="num">04</span></div><div class="name">生活助理</div><a data-link="life" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
     <div class="card dept"><div class="depttop"><span class="ico">❤️</span><span class="num">05</span></div><div class="name">健康助理</div><a data-link="health" href="#" target="_blank" rel="noopener">開啟聊天室 ↗</a></div>
@@ -123,7 +124,7 @@ input{width:100%;padding:12px;border:1px solid #cbd6e1;border-radius:10px;font:i
 
 <dialog id="settings">
   <h3 style="margin:0 0 5px">設定聊天室連結</h3>
-  <div class="note">請貼上各聊天室的 ChatGPT 網址。原有連結會沿用；02-A、02-B 獨立儲存。留空不會刪除已設定的連結。儲存後只保存在這台裝置的瀏覽器。</div>
+  <div class="note">請貼上各聊天室的 ChatGPT 網址。原有連結會沿用；02-A、02-B、02-C 使用學習子部門的獨立儲存區。留空不會刪除已設定的連結。儲存後只保存在這台裝置的瀏覽器。</div>
   <div id="fields"></div>
   <div class="actions">
     <button class="btn secondary" id="cancelSettings" type="button">取消</button>
@@ -140,6 +141,7 @@ const items = [
   ['study','02｜學習助理'],
   ['studyA','02-A｜金研院理財規劃考試助理'],
   ['studyB','02-B｜多益500分專屬教室'],
+  ['studyC','02-C｜AI 知識專屬教室'],
   ['finance','03｜財務助理'],
   ['life','04｜生活助理'],
   ['health','05｜健康助理'],
@@ -150,7 +152,7 @@ const items = [
 
 const storeKey = 'personal-ai-team-links-v1';
 const studyStoreKey = 'personal-ai-team-study-links-v1';
-const studyKeys = new Set(['studyA', 'studyB']);
+const studyKeys = new Set(['studyA', 'studyB', 'studyC']);
 let settingsSnapshot = {};
 function readStore(key) {
   const data = JSON.parse(localStorage.getItem(key) || '{}');
@@ -257,12 +259,19 @@ function classifyTask(task) {
   const studyA = /02[-－–]a|金研院|理財規劃(?:實務|考試|證照)|理規考試/.test(normalized) ||
     (/理財規劃/.test(normalized) && /讀書|考題|考試|複習|測驗|題庫|章節/.test(normalized));
   const studyB = /02[-－–]b|多益|toeic|商務英文|多益500/.test(normalized);
-  const systemTask = /github|cloudflare|控制台|系統程式碼|系統部署|正式部署|權限隔離|防越權|助理入口|聊天室連結|跨部門自動化|新增助理|新增.{1,12}助理|修改.{1,12}助理|api整合/.test(normalized);
-  if (systemTask || (studyA && studyB)) {
+  // Match explicit AI-learning requests, not every mention of AI in an ordinary task.
+  const aiTopic = /(?:^|[^a-z0-9])ai(?:$|[^a-z0-9])|人工智慧|生成式ai|大型語言模型|語言模型|機器學習|深度學習|提示詞|prompt|llm|mcp|api|ai模型|ai工具|ai助理|ai系統|ai安全|ai知識|rag|向量資料庫|知識庫/.test(normalized);
+  const aiLearning = /(?:學習|想學|學一下|入門|課程|教學|第[0-9一二三四五六七八九十]+課|考點|測驗|題庫|複習|觀念|知識|原理|是什麼|是甚麼|什麼是|怎麼理解|解釋|介紹|名詞|差異|新知|每週整理|技術發展|練習)/.test(normalized);
+  const aiExplicit = /02[-－–]c|ai\s*知識|ai\s*新知|ai\s*(?:每週|一週|週報)|(?:每週|一週).{0,12}ai.{0,8}(?:資訊|知識|新知|技術|更新|新聞|整理)/.test(normalized);
+  const studyC = aiExplicit || (aiTopic && aiLearning);
+  const actualIntegration = /(?:部署|串接|接入|開通|啟用|設定|修改|建置|新增|建立|更新|整合|調整).{0,14}(?:mcp|api|worker|外掛|自動化排程|系統權限|控制台|聊天室入口)|(?:mcp|api|worker|外掛|自動化排程|控制台).{0,14}(?:正式部署|部署|串接|開通|啟用|設定權限|接入|修改|付費)/.test(normalized);
+  const systemTask = actualIntegration || /github|cloudflare|控制台|系統程式碼|系統部署|正式部署|權限隔離|防越權|助理入口|聊天室連結|跨部門自動化|新增助理|新增.{1,12}助理|修改.{1,12}助理|api整合/.test(normalized);
+  if (systemTask || [studyA, studyB, studyC].filter(Boolean).length > 1) {
     return {key:'ceo', name:'00｜CEO 總管中心', reason:'系統管理或跨子部門任務應先由 CEO 總管中心統籌。'};
   }
   if (studyA) return {key:'studyA', name:'02-A｜金研院理財規劃考試助理', reason:'辨識為金研院理財規劃考試或證照學習需求。'};
   if (studyB) return {key:'studyB', name:'02-B｜多益500分專屬教室', reason:'辨識為多益或商務英文學習需求。'};
+  if (studyC) return {key:'studyC', name:'02-C｜AI 知識專屬教室', reason:'辨識為 AI 知識、技術觀念或工具學習需求；實際系統異動仍由 CEO 統籌。'};
   const rules = [
     {key:'game', name:'08｜遊戲助理', words:['七騎士','re:birth','rebirth','re：birth','reborn','遊戲','手遊','電玩','無課','課金','抽卡','配隊','英雄培養','英雄養成','角色養成','遊戲攻略','競技場','pve','pvp','副本','刷圖']},
     {key:'admin', name:'01｜行政助理', words:['公文','簽呈','函稿','核銷','採購','差旅','報告','公務','經費','發票','gmail','郵件','行政']},
